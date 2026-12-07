@@ -7,12 +7,15 @@ import menu
 
 
 # I know I need to call the functions in main() so that they actually run!
-def main():
+def run_customer_order():
     """
-    Main function to run the Pie in the Sky order process.
-    No parameters are passed to this function, and it does not return any values."""
+    Process one customer order.
+    :return: True when the user requested to quit; otherwise False.
+    """
     pie_in_the_sky.clear_screen()
     customer_info = pie_in_the_sky.get_customer_info()
+    if customer_info is None:
+        return True
     print(f"Welcome To Pie In The Sky, {customer_info['name']}!")
 
     menu_dir = os.path.dirname(os.path.abspath(__file__))
@@ -29,15 +32,24 @@ def main():
 
     past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)[-5:]
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
-    order = pie_in_the_sky.select_past_order(past_orders=past_orders)
-    if order is None:
-        order = pie_in_the_sky.get_order(menus=available_menus)
-        if order is None:
+    order, action = pie_in_the_sky.select_past_order(past_orders=past_orders)
+    if action == "quit":
+        print("Goodbye.")
+        return True
+    if action == "cancel":
+        print("Order cancelled.")
+        return False
+    if action == "new":
+        order, action = pie_in_the_sky.get_order(menus=available_menus)
+        if action == "quit":
+            print("Goodbye.")
+            return True
+        if action == "cancel":
             print("Order cancelled.")
-            return
+            return False
     if not order:
         print("No items selected. Order cancelled.")
-        return
+        return False
 
     subtotal, tax, total, unpriced = pie_in_the_sky.calculate_order_total(order)
     print(f"Subtotal: ${subtotal:.2f}")
@@ -53,6 +65,18 @@ def main():
     pie_in_the_sky.open_order_file(
         order=order, total=total, customer_info=customer_info
     )
+    return False
+
+
+def main():
+    """Run successive customer orders until the user quits or interrupts."""
+    while True:
+        try:
+            if run_customer_order():
+                return
+        except KeyboardInterrupt:
+            print("\nInterrupted. Exiting.")
+            return
 
 
 ## Run the main function when the file is executed

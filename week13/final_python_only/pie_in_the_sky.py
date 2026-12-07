@@ -6,7 +6,7 @@ Developer: John George
 
 # GLOBAL CONSTANTS (Pantry Rules)
 MENU_FILE = "menu.txt"  # Path to the menu file, I may rename this later.
-ORDER_FILE = "orders.csv"  # Path to the orders file, I may rename this later.
+ORDER_FILE = "orders.csv"  # Path to the orders file, I may rename this later.  I'm using this to handle popular orders right now.
 RECEIPT_LOG_FILE = (
     "receipts.log"  # Path to the receipts log file, also I may rename this later.
 )
@@ -102,10 +102,10 @@ def get_items_for_category(category, available_items, code_base):
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
-    :return: The selected items and whether the user cancelled order entry."""
+    :return: The selected items and whether the user requested to quit."""
     if not available_items:
         print(f"No items are available in {category}.")
-        return [], False
+        return [], "continue"
 
     print(f"\nSelect items from {category}:")
     item_codes = _get_item_codes(available_items, code_base, category)
@@ -116,12 +116,15 @@ def get_items_for_category(category, available_items, code_base):
     while True:
         selection = input(
             f"Enter a three-digit code or item name (comma-separated); press Enter "
-            f"when finished with {category}, or type 'quit' to quit: "
+            f"when finished with {category}, 'cancel' to cancel this order, or "
+            f"'quit' to cancel and quit the program: "
         ).strip()
+        if selection.casefold() == "cancel":
+            return None, "cancel"
         if selection.casefold() == "quit":
-            return selected_items, True
+            return None, "quit"
         if not selection:
-            return selected_items, False
+            return selected_items, "continue"
 
         matched_items = []
         for token in selection.split(","):
@@ -170,13 +173,13 @@ def get_customer_info():
     No arguments are passed to this function, and it returns a dictionary with customer information details.
     """
     try:
-        name = input("Customer Name: ").title()
+        name = input("Customer Name (or type 'quit' to exit): ").strip()
+        if name.casefold() == "quit":
+            return None
+        name = name.title()
     except ValueError:
         print("Invalid input. Continuing as Guest.")
         return {"name": "Guest"}
-    except KeyboardInterrupt:
-        print("\nOperation cancelled by user.")
-        sys.exit(1)
     except Exception as e:
         print(f"An unexpected error occurred: {e}")
         sys.exit(e)
@@ -236,22 +239,27 @@ def show_past_orders(past_orders):
 def select_past_order(past_orders):
     """Allow the user to select a past order.
     :param past_orders: A list of past orders to choose from.
-    :return: The selected past order or None if no order is selected."""
+    :return: The selected order and an action (selected, new, cancel, or quit)."""
     if not past_orders:
-        return None
+        return None, "new"
 
     while True:
         selection = input(
-            "Enter the number of the past order to reuse, or press Enter for a new order: "
+            "Enter a past-order number, press Enter for a new order, "
+            "type 'cancel' to cancel, or 'quit' to exit: "
         ).strip()
+        if selection.casefold() == "cancel":
+            return None, "cancel"
+        if selection.casefold() == "quit":
+            return None, "quit"
         if not selection:
-            return None
+            return None, "new"
         try:
             order_number = int(selection)
         except ValueError:
             order_number = 0
         if 1 <= order_number <= len(past_orders):
-            return list(past_orders[order_number - 1])
+            return list(past_orders[order_number - 1]), "selected"
         print(f"Enter a number from 1 to {len(past_orders)}, or press Enter.")
 
 
@@ -288,7 +296,7 @@ def show_popular_orders(popular_orders):
 def get_order(menus):
     """Collect an order by prompting for items in each loaded menu category.
     :param menus: Menu labels paired with dictionaries of categories and items.
-    :return: A list of selected menu items, or None if ordering is cancelled."""
+    :return: The order and an action (complete, cancel, or quit)."""
     item_codes = {}
     for menu_label, menu_items in menus:
         for category, available_items in menu_items.items():
@@ -305,17 +313,20 @@ def get_order(menus):
 
     print(
         "Enter three-digit item codes separated by commas for a quick order; "
-        "press Enter to browse by category, or type 'quit' to quit."
+        "press Enter to browse by category, type 'cancel' to cancel this order, "
+        "or type 'quit' to cancel and exit the program."
     )
     while True:
         selection = input("Item codes: ").strip()
+        if selection.casefold() == "cancel":
+            return None, "cancel"
         if selection.casefold() == "quit":
-            return None
+            return None, "quit"
         if not selection:
             break
         codes = [code.strip() for code in selection.split(",")]
         if all(code in item_codes for code in codes):
-            return [item_codes[code] for code in codes]
+            return [item_codes[code] for code in codes], "complete"
         print("One or more codes are invalid. Enter valid three-digit codes.")
 
     order = []
@@ -329,10 +340,10 @@ def get_order(menus):
                 available_items=available_items,
                 code_base=code_base,
             )
+            if quit_requested != "continue":
+                return None, quit_requested
             order.extend(selected_items)
-            if quit_requested:
-                return order
-    return order
+    return order, "complete"
 
 
 def calculate_bill(order):
