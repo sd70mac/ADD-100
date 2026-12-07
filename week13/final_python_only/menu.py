@@ -64,10 +64,10 @@ class Menu:
         try:
             with open(self.__menu_file, "r") as file:
                 for line in file:
-                    if ":" not in line:
+                    try:
+                        category, details = line.strip().split(":", 1)
+                    except ValueError:
                         continue
-
-                    category, details = line.strip().split(":", 1)
                     category = category.strip()
                     details = [item.strip() for item in details.split(",")]
                     self.__menu[category] = details

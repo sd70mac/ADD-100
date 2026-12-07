@@ -14,6 +14,13 @@ def main():
     pie_in_the_sky.clear_screen()
     customer_info = pie_in_the_sky.get_customer_info()
     print(f"Welcome To Pie In The Sky, {customer_info['name']}!")
+
+    menu_dir = os.path.dirname(os.path.abspath(__file__))
+    food_menu = menu.Menu(os.path.join(menu_dir, "menu.txt"))
+    dessert_menu = menu.Menu(os.path.join(menu_dir, "dessert_menu.txt"))
+    food_menu.menu_summary()
+    dessert_menu.menu_summary()
+
     past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
     order = (
@@ -29,13 +36,6 @@ def main():
         order.extend(selected_items)  # I have read about combining lists before.
         # Handy link: https://www.w3schools.com/python/ref_list_extend.asp
  """
-
-    menu_dir = os.path.dirname(os.path.abspath(__file__))
-    food_menu = menu.Menu(os.path.join(menu_dir, "menu.txt"))
-    dessert_menu = menu.Menu(os.path.join(menu_dir, "dessert_menu.txt"))
-
-    food_menu.menu_summary()
-    dessert_menu.menu_summary()
 
     total = pie_in_the_sky.calculate_bill(order=order)
     pie_in_the_sky.print_bill(order=order, total=total)
