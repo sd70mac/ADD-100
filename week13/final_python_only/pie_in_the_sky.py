@@ -14,7 +14,6 @@ RECEIPT_LOG_FILE = (
 # Docstrings can get pulled into documentation, unlike regular comments.
 """
 The menu file to contain the following sections: "Appetizers", "Entrees", "Drinks", "Desserts"
-I will also need to identify the Breakfast items, Lunch items, and Dinner items
 The menu file should be structured in a way that each section is clearly defined, as well as easy to read, and each item within the sections is listed with its corresponding price.
 """
 CATEGORIES = (
@@ -104,10 +103,10 @@ def get_items_for_category(category, available_items, code_base):
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
-    :return: The selected menu items."""
+    :return: The selected items and whether the user cancelled order entry."""
     if not available_items:
         print(f"No items are available in {category}.")
-        return []
+        return [], False
 
     print(f"\nSelect items from {category}:")
     item_codes = _get_item_codes(available_items, code_base, category)
@@ -117,24 +116,37 @@ def get_items_for_category(category, available_items, code_base):
     selected_items = []
     while True:
         selection = input(
-            f"Enter a three-digit code or item name; press Enter when finished with "
-            f"{category}: "
+            f"Enter a three-digit code or item name (comma-separated); press Enter "
+            f"when finished with {category}, or type 'quit' to quit: "
         ).strip()
+        if selection.casefold() == "quit":
+            return selected_items, True
         if not selection:
-            return selected_items
+            return selected_items, False
 
-        if selection in item_codes:
-            selected_items.append(item_codes[selection])
-            continue
+        matched_items = []
+        for token in selection.split(","):
+            token = token.strip()
+            if token in item_codes:
+                matched_items.append(item_codes[token])
+                continue
 
-        selection_key = selection.casefold()
-        for item in available_items:
-            item_name = item.split(" ($", 1)[0].strip()
-            if selection_key in (item.casefold(), item_name.casefold()):
-                selected_items.append(item)
+            token_key = token.casefold()
+            match = next(
+                (
+                    item
+                    for item in available_items
+                    if token_key
+                    in (item.casefold(), item.split(" ($", 1)[0].strip().casefold())
+                ),
+                None,
+            )
+            if match is None:
+                print("That code or item is not available in this category.")
                 break
+            matched_items.append(match)
         else:
-            print("That code or item is not available in this category.")
+            selected_items.extend(matched_items)
 
 
 def show_menus_with_codes(menus):
@@ -277,20 +289,50 @@ def show_popular_orders(popular_orders):
 def get_order(menus):
     """Collect an order by prompting for items in each loaded menu category.
     :param menus: Menu labels paired with dictionaries of categories and items.
-    :return: A list of selected menu items."""
+    :return: A list of selected menu items, or None if ordering is cancelled."""
+    item_codes = {}
+    for menu_label, menu_items in menus:
+        for category, available_items in menu_items.items():
+            display_category, code_base = _category_code_details(
+                menu_label, category
+            )
+            category_codes = _get_item_codes(
+                available_items, code_base, display_category
+            )
+            for code, item in category_codes.items():
+                if code in item_codes:
+                    raise ValueError(f"Duplicate menu item code: {code}")
+                item_codes[code] = item
+
+    print(
+        "Enter three-digit item codes separated by commas for a quick order; "
+        "press Enter to browse by category, or type 'quit' to quit."
+    )
+    while True:
+        selection = input("Item codes: ").strip()
+        if selection.casefold() == "quit":
+            return None
+        if not selection:
+            break
+        codes = [code.strip() for code in selection.split(",")]
+        if all(code in item_codes for code in codes):
+            return [item_codes[code] for code in codes]
+        print("One or more codes are invalid. Enter valid three-digit codes.")
+
     order = []
     for menu_label, menu_items in menus:
         for category, available_items in menu_items.items():
             display_category, code_base = _category_code_details(
                 menu_label, category
             )
-            order.extend(
-                get_items_for_category(
-                    category=display_category,
-                    available_items=available_items,
-                    code_base=code_base,
-                )
+            selected_items, quit_requested = get_items_for_category(
+                category=display_category,
+                available_items=available_items,
+                code_base=code_base,
             )
+            order.extend(selected_items)
+            if quit_requested:
+                return order
     return order
 
 

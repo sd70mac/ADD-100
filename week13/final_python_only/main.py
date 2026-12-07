@@ -32,6 +32,12 @@ def main():
     order = pie_in_the_sky.select_past_order(past_orders=past_orders)
     if order is None:
         order = pie_in_the_sky.get_order(menus=available_menus)
+        if order is None:
+            print("Order cancelled.")
+            return
+    if not order:
+        print("No items selected. Order cancelled.")
+        return
 
     subtotal, tax, total, unpriced = pie_in_the_sky.calculate_order_total(order)
     print(f"Subtotal: ${subtotal:.2f}")
