@@ -18,8 +18,11 @@ def main():
     menu_dir = os.path.dirname(os.path.abspath(__file__))
     food_menu = menu.Menu(os.path.join(menu_dir, "menu.txt"))
     dessert_menu = menu.Menu(os.path.join(menu_dir, "dessert_menu.txt"))
-    food_menu.menu_summary()
-    dessert_menu.menu_summary()
+    available_menus = (
+        ("food", food_menu.get_menu()),
+        ("dessert", dessert_menu.get_menu()),
+    )
+    pie_in_the_sky.show_menus_with_codes(menus=available_menus)
 
     popular_orders = pie_in_the_sky.get_popular_orders()
     pie_in_the_sky.show_popular_orders(popular_orders=popular_orders)
@@ -28,12 +31,7 @@ def main():
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
     order = pie_in_the_sky.select_past_order(past_orders=past_orders)
     if order is None:
-        order = pie_in_the_sky.get_order(
-            menus=(
-                ("food", food_menu.get_menu()),
-                ("dessert", dessert_menu.get_menu()),
-            )
-        )
+        order = pie_in_the_sky.get_order(menus=available_menus)
 
     subtotal, tax, total, unpriced = pie_in_the_sky.calculate_order_total(order)
     print(f"Subtotal: ${subtotal:.2f}")

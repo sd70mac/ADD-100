@@ -45,6 +45,30 @@ CATEGORY_CODE_BASES = {
     "other desserts": 900,
 }
 
+
+def _category_code_details(menu_label, category):
+    """Return the display label and code base for a menu category."""
+    code_category = category.casefold()
+    display_category = category
+    if menu_label.casefold() == "dessert" and code_category == "pies":
+        code_category = "dessert pies"
+        display_category = "Dessert Pies"
+    try:
+        return display_category, CATEGORY_CODE_BASES[code_category]
+    except KeyError as error:
+        raise ValueError(
+            f"No item-code range is configured for {display_category}."
+        ) from error
+
+
+def _get_item_codes(available_items, code_base, category):
+    if len(available_items) > 100:
+        raise ValueError(f"{category} has more items than its code range supports.")
+    return {
+        str(code_base + index): item for index, item in enumerate(available_items)
+    }
+
+
 # I am going to save splitting things up for the next sprint, as I need more guidance on doing so in a sane fashion that doesn't create chaos and confusion.
 
 
@@ -84,13 +108,9 @@ def get_items_for_category(category, available_items, code_base):
     if not available_items:
         print(f"No items are available in {category}.")
         return []
-    if len(available_items) > 100:
-        raise ValueError(f"{category} has more items than its code range supports.")
 
     print(f"\nSelect items from {category}:")
-    item_codes = {
-        str(code_base + index): item for index, item in enumerate(available_items)
-    }
+    item_codes = _get_item_codes(available_items, code_base, category)
     for code, item in item_codes.items():
         print(f"{code}: {item}")
 
@@ -115,6 +135,22 @@ def get_items_for_category(category, available_items, code_base):
                 break
         else:
             print("That code or item is not available in this category.")
+
+
+def show_menus_with_codes(menus):
+    """Display every loaded menu item with its selectable three-digit code."""
+    for menu_label, menu_items in menus:
+        print(f"\n{menu_label.title()} Menu:")
+        for category, available_items in menu_items.items():
+            display_category, code_base = _category_code_details(
+                menu_label, category
+            )
+            print(f"\n{display_category}:")
+            item_codes = _get_item_codes(
+                available_items, code_base, display_category
+            )
+            for code, item in item_codes.items():
+                print(f"\t{code}: {item}")
 
 
 def get_customer_info():
@@ -195,7 +231,7 @@ def select_past_order(past_orders):
 
     while True:
         selection = input(
-            "Enter a past order number to reuse, or press Enter for a new order: "
+            "Enter the number of the past order to reuse, or press Enter for a new order: "
         ).strip()
         if not selection:
             return None
@@ -245,17 +281,9 @@ def get_order(menus):
     order = []
     for menu_label, menu_items in menus:
         for category, available_items in menu_items.items():
-            code_category = category.casefold()
-            display_category = category
-            if menu_label.casefold() == "dessert" and code_category == "pies":
-                code_category = "dessert pies"
-                display_category = "Dessert Pies"
-            try:
-                code_base = CATEGORY_CODE_BASES[code_category]
-            except KeyError as error:
-                raise ValueError(
-                    f"No item-code range is configured for {display_category}."
-                ) from error
+            display_category, code_base = _category_code_details(
+                menu_label, category
+            )
             order.extend(
                 get_items_for_category(
                     category=display_category,
