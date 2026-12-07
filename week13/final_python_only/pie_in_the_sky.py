@@ -99,40 +99,35 @@ def get_past_orders(customer_info):
         with open(RECEIPT_LOG_FILE, "r", encoding="utf-8") as receipts:
             past_orders = []
             for line_number, line in enumerate(receipts, start=1):
-                line = line.strip()
-                if not line:
-                    continue
-                if not line.startswith("Order: "):
-                    raise ValueError(
-                        f"Invalid receipt record on line {line_number} of "
-                        f"{RECEIPT_LOG_FILE}."
-                    )
-                order_text, separator, _ = line[len("Order: ") :].rpartition(
-                    ", Total: $"
-                )
-                if not separator:
-                    raise ValueError(
-                        f"Invalid receipt record on line {line_number} of "
-                        f"{RECEIPT_LOG_FILE}."
-                    )
-                try:
-                    items = ast.literal_eval(order_text)
-                except (SyntaxError, ValueError) as error:
-                    raise ValueError(
-                        f"Invalid order data on line {line_number} of "
-                        f"{RECEIPT_LOG_FILE}."
-                    ) from error
-                if not isinstance(items, list) or not all(
-                    isinstance(item, str) for item in items
-                ):
-                    raise ValueError(
-                        f"Invalid order items on line {line_number} of "
-                        f"{RECEIPT_LOG_FILE}."
-                    )
-                past_orders.append(items)
+                items = _parse_logged_order(line, RECEIPT_LOG_FILE, line_number)
+                if items is not None:
+                    past_orders.append(items)
             return past_orders
     except FileNotFoundError:
         return []
+
+
+def _parse_logged_order(line, file_path, line_number):
+    line = line.strip()
+    if not line:
+        return None
+    if not line.startswith("Order: "):
+        raise ValueError(f"Invalid order record on line {line_number} of {file_path}.")
+
+    order_text, separator, _ = line[len("Order: ") :].rpartition(", Total: $")
+    if not separator:
+        raise ValueError(f"Invalid order record on line {line_number} of {file_path}.")
+    try:
+        items = ast.literal_eval(order_text)
+    except (SyntaxError, ValueError) as error:
+        raise ValueError(
+            f"Invalid order data on line {line_number} of {file_path}."
+        ) from error
+    if not isinstance(items, list) or not all(
+        isinstance(item, str) for item in items
+    ):
+        raise ValueError(f"Invalid order items on line {line_number} of {file_path}.")
+    return items
 
 
 def show_past_orders(past_orders):
@@ -150,17 +145,52 @@ def select_past_order(past_orders):
     """Allow the user to select a past order.
     :param past_orders: A list of past orders to choose from.
     :return: The selected past order or None if no order is selected."""
-    # 💡 TODO: Placeholder for actual implementation
-    return None
+    if not past_orders:
+        return None
+
+    while True:
+        selection = input(
+            "Enter a past order number to reuse, or press Enter for a new order: "
+        ).strip()
+        if not selection:
+            return None
+        try:
+            order_number = int(selection)
+        except ValueError:
+            order_number = 0
+        if 1 <= order_number <= len(past_orders):
+            return list(past_orders[order_number - 1])
+        print(f"Enter a number from 1 to {len(past_orders)}, or press Enter.")
 
 
 def get_popular_orders():
-    """Return the most popular orders.
-    :return: A list of the most popular orders."""
-    print("Here are the most popular orders:")
-    # 💡 TODO: Placeholder for actual implementation
-    # I will need to have some popular orders stored in a file or database to retrieve them. For now, I will return an empty list.
-    return []
+    """Return up to five order combinations, ranked by frequency."""
+    counts = {}
+    examples = {}
+    try:
+        with open(ORDER_FILE, "r", encoding="utf-8") as orders:
+            for line_number, line in enumerate(orders, start=1):
+                items = _parse_logged_order(line, ORDER_FILE, line_number)
+                if not items:
+                    continue
+                key = tuple(sorted(item.strip().casefold() for item in items))
+                counts[key] = counts.get(key, 0) + 1
+                examples.setdefault(key, items)
+    except FileNotFoundError:
+        return []
+
+    ranked_orders = sorted(counts, key=lambda key: (-counts[key], key))[:5]
+    return [(examples[key], counts[key]) for key in ranked_orders]
+
+
+def show_popular_orders(popular_orders):
+    """Display the most frequently ordered combinations."""
+    print("Here are the five most popular orders:")
+    if not popular_orders:
+        print("No popular orders found.")
+        return
+    for index, (order, count) in enumerate(popular_orders, start=1):
+        print(f"{index}. {', '.join(order)} ({count} orders)")
 
 
 def get_order():

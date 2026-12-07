@@ -21,6 +21,9 @@ def main():
     food_menu.menu_summary()
     dessert_menu.menu_summary()
 
+    popular_orders = pie_in_the_sky.get_popular_orders()
+    pie_in_the_sky.show_popular_orders(popular_orders=popular_orders)
+
     past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
     order = (
