@@ -62,6 +62,7 @@ def _category_code_details(menu_label, category):
 
 
 def _get_item_codes(available_items, code_base, category):
+    """Return a dictionary mapping three-digit codes to available items for a category."""
     if len(available_items) > 100:
         raise ValueError(f"{category} has more items than its code range supports.")
     return {
@@ -172,6 +173,9 @@ def get_customer_info():
     """
     try:
         name = input("Customer Name (type 'quit' or 'exit' to exit): ").strip()
+        if not name: 
+            print("No name entered. Continuing as Guest.")
+            return {"name": "Guest"}
         if name.casefold() in {"quit", "exit"}:
             return None
         name = name.title()
