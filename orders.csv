@@ -3,3 +3,4 @@ Order: ['Lemonade', 'Redberry', 'Brownie'], Total: $18.49, Timestamp: 2026-12-07
 Order: ['Fettuccine Bolognese ($8)', 'Tea ($2)', 'Custard ($12)'], Total: $23.93, Timestamp: 2026-12-07 13:03:16.031144
 Order: ['Tea', 'Mud'], Total: $15.23, Timestamp: 2026-12-07 13:29:40.342920
 Order: ['Tea ($2)', 'Mud ($12)'], Total: $15.23, Timestamp: 2026-12-07 13:30:50.026664
+Order: ['Lemonade ($2)', 'Redberry ($12)', 'Brownie ($3)'], Total: $18.49, Timestamp: 2026-12-07 13:33:50.059526

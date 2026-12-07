@@ -28,7 +28,9 @@ def run_customer_order():
     pie_in_the_sky.show_menus_with_codes(menus=available_menus)
 
     popular_orders = pie_in_the_sky.get_popular_orders()
-    pie_in_the_sky.show_popular_orders(popular_orders=popular_orders)
+    pie_in_the_sky.show_popular_orders(
+        popular_orders=popular_orders, menus=available_menus
+    )
 
     past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)[-5:]
     pie_in_the_sky.show_past_orders(past_orders=past_orders)

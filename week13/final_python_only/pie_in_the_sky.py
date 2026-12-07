@@ -315,14 +315,53 @@ def get_popular_orders():
     return [(examples[key], counts[key]) for key in ranked_orders]
 
 
-def show_popular_orders(popular_orders):
+def _get_item_code_lookup(menus):
+    item_codes = {}
+    ambiguous_items = set()
+    for menu_label, menu_items in menus:
+        for category, available_items in menu_items.items():
+            display_category, code_base = _category_code_details(
+                menu_label, category
+            )
+            for code, item in _get_item_codes(
+                available_items, code_base, display_category
+            ).items():
+                item_keys = (
+                    item.strip().casefold(),
+                    item.split(" ($", 1)[0].strip().casefold(),
+                )
+                for item_key in dict.fromkeys(item_keys):
+                    if item_key in item_codes and item_codes[item_key] != code:
+                        ambiguous_items.add(item_key)
+                    else:
+                        item_codes[item_key] = code
+    return {
+        item: code
+        for item, code in item_codes.items()
+        if item not in ambiguous_items
+    }
+
+
+def show_popular_orders(popular_orders, menus):
     """Display the most frequently ordered combinations."""
     print("Here are the five most popular orders:")
     if not popular_orders:
         print("No popular orders found.")
         return
-    for index, (order, count) in enumerate(popular_orders, start=1):
-        print(f"{index}. {', '.join(order)} ({count} orders)")
+    item_codes = _get_item_code_lookup(menus)
+    for order, count in popular_orders:
+        coded_items = []
+        for item in order:
+            code = item_codes.get(item.strip().casefold())
+            if code is None:
+                code = item_codes.get(
+                    item.split(" ($", 1)[0].strip().casefold()
+                )
+            if code is None:
+                coded_items.append(f"No menu code: {item}")
+            else:
+                coded_items.append(f"{code}: {item}")
+        print(f"- {', '.join(coded_items)} ({count} orders)")
 
 
 def get_order(menus):
