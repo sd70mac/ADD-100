@@ -146,7 +146,7 @@ def print_bill(order, total):
     )  # I had to move timestamp here because it was being called earlier than it was before.
     order_str = f"Order: {order}, Total: ${total:.2f}, Timestamp: {timestamp}\n"
     try:
-        with open(RECEIPT_LOG_FILE, "w") as orders:
+        with open(RECEIPT_LOG_FILE, "a") as orders:
             orders.write(order_str)
             # I will change this later, this is just a demo.
             pass
