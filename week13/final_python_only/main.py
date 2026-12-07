@@ -26,19 +26,11 @@ def main():
 
     past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
-    order = (
-        pie_in_the_sky.select_past_order(past_orders=past_orders)
-        or pie_in_the_sky.get_order()
-    )  # adding the 'or get_order()' fixed order.extend(selected_items) [Currently line 109]
-
-    """ for category in CATEGORIES:
-        available_items = get_available_items(category=category)
-        selected_items = get_items_for_category(
-            category=category, available_items=available_items
+    order = pie_in_the_sky.select_past_order(past_orders=past_orders)
+    if order is None:
+        order = pie_in_the_sky.get_order(
+            menus=(food_menu.get_menu(), dessert_menu.get_menu())
         )
-        order.extend(selected_items)  # I have read about combining lists before.
-        # Handy link: https://www.w3schools.com/python/ref_list_extend.asp
- """
 
     subtotal, tax, total, unpriced = pie_in_the_sky.calculate_order_total(order)
     print(f"Subtotal: ${subtotal:.2f}")

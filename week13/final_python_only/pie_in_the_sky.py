@@ -67,9 +67,41 @@ def get_available_items(category):
 def get_items_for_category(category, available_items):
     """Allow the user to select items from the available items for a category.
     :param category: The category of items to select from.
-    :param available_items: A list of available items for the given category."""
-    # 💡 TODO: Placeholder for actual implementation
-    return []
+    :param available_items: A list of available items for the given category.
+    :return: The selected menu items."""
+    if not available_items:
+        print(f"No items are available in {category}.")
+        return []
+
+    print(f"\nSelect items from {category}:")
+    for index, item in enumerate(available_items, start=1):
+        print(f"{index}. {item}")
+
+    selected_items = []
+    while True:
+        selection = input(
+            f"Enter an item number or name; press Enter when finished with "
+            f"{category}: "
+        ).strip()
+        if not selection:
+            return selected_items
+
+        if selection.isdecimal():
+            item_number = int(selection)
+            if 1 <= item_number <= len(available_items):
+                selected_items.append(available_items[item_number - 1])
+                continue
+            print(f"Enter a number from 1 to {len(available_items)}.")
+            continue
+
+        selection_key = selection.casefold()
+        for item in available_items:
+            item_name = item.split(" ($", 1)[0].strip()
+            if selection_key in (item.casefold(), item_name.casefold()):
+                selected_items.append(item)
+                break
+        else:
+            print("That item is not available in this category.")
 
 
 def get_customer_info():
@@ -193,14 +225,19 @@ def show_popular_orders(popular_orders):
         print(f"{index}. {', '.join(order)} ({count} orders)")
 
 
-def get_order():
-    """
-    Function to get the customer's order.
-    No arguments are passed to this function, and it returns a list of ordered items.
-    :return: A list of ordered items.
-    """
-    order_input = input("Please enter your order (comma-separated): ")
-    return [item.strip() for item in order_input.split(",") if item.strip()]
+def get_order(menus):
+    """Collect an order by prompting for items in each loaded menu category.
+    :param menus: Menu dictionaries containing categories and their items.
+    :return: A list of selected menu items."""
+    order = []
+    for menu_items in menus:
+        for category, available_items in menu_items.items():
+            order.extend(
+                get_items_for_category(
+                    category=category, available_items=available_items
+                )
+            )
+    return order
 
 
 def calculate_bill(order):
