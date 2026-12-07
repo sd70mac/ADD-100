@@ -27,6 +27,7 @@ import os
 import sys
 import datetime
 import ast
+import json
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 import menu
@@ -66,9 +67,6 @@ def _get_item_codes(available_items, code_base, category):
     return {
         str(code_base + index): item for index, item in enumerate(available_items)
     }
-
-
-# I am going to save splitting things up for the next sprint, as I need more guidance on doing so in a sane fashion that doesn't create chaos and confusion.
 
 
 def clear_screen():
@@ -117,11 +115,11 @@ def get_items_for_category(category, available_items, code_base):
         selection = input(
             f"Enter a three-digit code or item name (comma-separated); press Enter "
             f"when finished with {category}, 'cancel' to cancel this order, or "
-            f"'quit' to cancel and quit the program: "
+            f"'quit' or 'exit' to cancel and quit the program: "
         ).strip()
         if selection.casefold() == "cancel":
             return None, "cancel"
-        if selection.casefold() == "quit":
+        if selection.casefold() in {"quit", "exit"}:
             return None, "quit"
         if not selection:
             return selected_items, "continue"
@@ -173,8 +171,8 @@ def get_customer_info():
     No arguments are passed to this function, and it returns a dictionary with customer information details.
     """
     try:
-        name = input("Customer Name (or type 'quit' to exit): ").strip()
-        if name.casefold() == "quit":
+        name = input("Customer Name (type 'quit' or 'exit' to exit): ").strip()
+        if name.casefold() in {"quit", "exit"}:
             return None
         name = name.title()
     except ValueError:
@@ -188,18 +186,52 @@ def get_customer_info():
 
 def get_past_orders(customer_info):
     """Retrieve the available past orders.
-    :param customer_info: Retained for compatibility; receipts just taken from the log for now.
-    :return: A list of orders recorded in the receipt log."""
+    :param customer_info: Customer information containing their name.
+    :return: A list of past orders recorded for that customer."""
+    customer_key = _normalize_customer_name(customer_info.get("name"))
     try:
         with open(RECEIPT_LOG_FILE, "r", encoding="utf-8") as receipts:
             past_orders = []
             for line_number, line in enumerate(receipts, start=1):
+                logged_customer = _parse_logged_customer(
+                    line, RECEIPT_LOG_FILE, line_number
+                )
+                if logged_customer is None:
+                    continue
                 items = _parse_logged_order(line, RECEIPT_LOG_FILE, line_number)
-                if items is not None:
+                if (
+                    items is not None
+                    and _normalize_customer_name(logged_customer) == customer_key
+                ):
                     past_orders.append(items)
             return past_orders
     except FileNotFoundError:
         return []
+
+
+def _normalize_customer_name(name):
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError("Customer name must be a non-empty string.")
+    return " ".join(name.split()).casefold()
+
+
+def _parse_logged_customer(line, file_path, line_number):
+    _, separator, customer_text = line.rstrip("\r\n").rpartition(
+        "\tCustomer: "
+    )
+    if not separator:
+        return None
+    try:
+        customer_name = json.loads(customer_text)
+    except json.JSONDecodeError as error:
+        raise ValueError(
+            f"Invalid customer data on line {line_number} of {file_path}."
+        ) from error
+    if not isinstance(customer_name, str) or not customer_name.strip():
+        raise ValueError(
+            f"Invalid customer name on line {line_number} of {file_path}."
+        )
+    return customer_name
 
 
 def _parse_logged_order(line, file_path, line_number):
@@ -246,11 +278,11 @@ def select_past_order(past_orders):
     while True:
         selection = input(
             "Enter a past-order number, press Enter for a new order, "
-            "type 'cancel' to cancel, or 'quit' to exit: "
+            "type 'cancel' to cancel, or 'quit' or 'exit' to exit: "
         ).strip()
         if selection.casefold() == "cancel":
             return None, "cancel"
-        if selection.casefold() == "quit":
+        if selection.casefold() in {"quit", "exit"}:
             return None, "quit"
         if not selection:
             return None, "new"
@@ -314,13 +346,13 @@ def get_order(menus):
     print(
         "Enter three-digit item codes separated by commas for a quick order; "
         "press Enter to browse by category, type 'cancel' to cancel this order, "
-        "or type 'quit' to cancel and exit the program."
+        "or type 'quit' or 'exit' to cancel and exit the program."
     )
     while True:
         selection = input("Item codes: ").strip()
         if selection.casefold() == "cancel":
             return None, "cancel"
-        if selection.casefold() == "quit":
+        if selection.casefold() in {"quit", "exit"}:
             return None, "quit"
         if not selection:
             break
@@ -389,17 +421,24 @@ def calculate_order_total(order):
     return subtotal, tax, subtotal + tax, unpriced
 
 
-def print_bill(order, total):
+def print_bill(order, total, customer_info):
     """Print the order and its total.
     :param order: A list of ordered items.
-    :param total: The total cost of the order."""
+    :param total: The total cost of the order.
+    :param customer_info: Customer information containing their name."""
+    customer_name = customer_info.get("name")
+    _normalize_customer_name(customer_name)
     timestamp = (
         datetime.datetime.now()
     )  # I had to move timestamp here because it was being called earlier than it was before.
     order_str = f"Order: {order}, Total: ${total:.2f}, Timestamp: {timestamp}\n"
+    receipt_record = (
+        f"{order_str.rstrip()}\tCustomer: "
+        f"{json.dumps(customer_name, ensure_ascii=False)}\n"
+    )
     try:
-        with open(RECEIPT_LOG_FILE, "a") as orders:
-            orders.write(order_str)
+        with open(RECEIPT_LOG_FILE, "a", encoding="utf-8") as orders:
+            orders.write(receipt_record)
             # I will change this later, this is just a demo.
             pass
     except FileNotFoundError:

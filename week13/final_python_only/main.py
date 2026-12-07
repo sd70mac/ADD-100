@@ -61,7 +61,9 @@ def run_customer_order():
         print(f"Could not price these items: {', '.join(unpriced)}")
     print(f"Total: ${total:.2f}")
 
-    pie_in_the_sky.print_bill(order=order, total=total)
+    pie_in_the_sky.print_bill(
+        order=order, total=total, customer_info=customer_info
+    )
     pie_in_the_sky.open_order_file(
         order=order, total=total, customer_info=customer_info
     )
