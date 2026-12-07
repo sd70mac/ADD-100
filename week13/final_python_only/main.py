@@ -6,7 +6,6 @@ import pie_in_the_sky
 import menu
 
 
-# I hope I'm doing this right.
 # I know I need to call the functions in main() so that they actually run!
 def main():
     """
@@ -31,8 +30,9 @@ def main():
         # Handy link: https://www.w3schools.com/python/ref_list_extend.asp
  """
 
-    food_menu = menu.Menu("menu.txt")
-    dessert_menu = menu.Menu("dessert_menu.txt")
+    menu_dir = os.path.dirname(os.path.abspath(__file__))
+    food_menu = menu.Menu(os.path.join(menu_dir, "menu.txt"))
+    dessert_menu = menu.Menu(os.path.join(menu_dir, "dessert_menu.txt"))
 
     food_menu.menu_summary()
     dessert_menu.menu_summary()

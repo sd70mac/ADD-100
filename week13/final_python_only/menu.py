@@ -64,16 +64,13 @@ class Menu:
         try:
             with open(self.__menu_file, "r") as file:
                 for line in file:
-                    try:
-                        category, details = line.strip().split(":", 1)
-                        category = category.strip()
-                        details = details.split(",")
-                        for item in details:
-                            item = item.strip()
-                        self.__menu[category] = details
+                    if ":" not in line:
+                        continue
 
-                    except IndexError:
-                        pass  # This handles blank lines in the text file
+                    category, details = line.strip().split(":", 1)
+                    category = category.strip()
+                    details = [item.strip() for item in details.split(",")]
+                    self.__menu[category] = details
 
         except FileNotFoundError:
             print(

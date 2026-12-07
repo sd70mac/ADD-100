@@ -125,10 +125,8 @@ def get_order():
     No arguments are passed to this function, and it returns a list of ordered items.
     :return: A list of ordered items.
     """
-    # 💡 TODO: Placeholder for actual implementation, WIP
-    # order_input = input("Please enter your order (comma-separated): ")
-    order_input = "Cheddar Potato, Shepherds', Lemonade"
-    return [item.strip() for item in order_input.split(",")]
+    order_input = input("Please enter your order (comma-separated): ")
+    return [item.strip() for item in order_input.split(",") if item.strip()]
 
 
 def calculate_bill(order):
