@@ -37,13 +37,20 @@ def main():
         # Handy link: https://www.w3schools.com/python/ref_list_extend.asp
  """
 
-    total = pie_in_the_sky.calculate_bill(order=order)
-    subtotal, tax, total, _ = calculate_order_total(order["items"])
+    subtotal, tax, total, unpriced = pie_in_the_sky.calculate_order_total(order)
     print(f"Subtotal: ${subtotal:.2f}")
-    print(f"Woodstock sales tax (8.75%): ${tax:.2f}")
+    print(
+        f"Woodstock sales tax ({pie_in_the_sky.SALES_TAX_RATE * 100:.2f}%): "
+        f"${tax:.2f}"
+    )
+    if unpriced:
+        print(f"Could not price these items: {', '.join(unpriced)}")
     print(f"Total: ${total:.2f}")
-    
+
     pie_in_the_sky.print_bill(order=order, total=total)
+    pie_in_the_sky.open_order_file(
+        order=order, total=total, customer_info=customer_info
+    )
 
 
 ## Run the main function when the file is executed

@@ -27,6 +27,12 @@ CATEGORIES = (
 import os
 import sys
 import datetime
+import ast
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
+import menu
+
+SALES_TAX_RATE = Decimal("0.0875")
 
 # I am going to save splitting things up for the next sprint, as I need more guidance on doing so in a sane fashion that doesn't create chaos and confusion.
 
@@ -87,19 +93,57 @@ def get_customer_info():
 
 def get_past_orders(customer_info):
     """Retrieve the available past orders.
-    :param customer_info: Dictionary containing customer information.
-    :return: A list of past orders for the given customer."""
-    # 💡 TODO: Placeholder for actual implementation
-    # I will need to have some past orders stored in a file or database to retrieve them. For now, I will return an empty list.
-    return []
+    :param customer_info: Retained for compatibility; receipts just taken from the log for now.
+    :return: A list of orders recorded in the receipt log."""
+    try:
+        with open(RECEIPT_LOG_FILE, "r", encoding="utf-8") as receipts:
+            past_orders = []
+            for line_number, line in enumerate(receipts, start=1):
+                line = line.strip()
+                if not line:
+                    continue
+                if not line.startswith("Order: "):
+                    raise ValueError(
+                        f"Invalid receipt record on line {line_number} of "
+                        f"{RECEIPT_LOG_FILE}."
+                    )
+                order_text, separator, _ = line[len("Order: ") :].rpartition(
+                    ", Total: $"
+                )
+                if not separator:
+                    raise ValueError(
+                        f"Invalid receipt record on line {line_number} of "
+                        f"{RECEIPT_LOG_FILE}."
+                    )
+                try:
+                    items = ast.literal_eval(order_text)
+                except (SyntaxError, ValueError) as error:
+                    raise ValueError(
+                        f"Invalid order data on line {line_number} of "
+                        f"{RECEIPT_LOG_FILE}."
+                    ) from error
+                if not isinstance(items, list) or not all(
+                    isinstance(item, str) for item in items
+                ):
+                    raise ValueError(
+                        f"Invalid order items on line {line_number} of "
+                        f"{RECEIPT_LOG_FILE}."
+                    )
+                past_orders.append(items)
+            return past_orders
+    except FileNotFoundError:
+        return []
 
 
 def show_past_orders(past_orders):
     """Display the available past orders.
     :param past_orders: A list of past orders to display."""
     print("Here are your past orders:")
-    # 💡 TODO: actually display the past orders
-    pass
+    if not past_orders:
+        print("No past orders found.")
+        return
+    for index, order in enumerate(past_orders, start=1):
+        print(f"{index}. {', '.join(order)}")
 
 
 def select_past_order(past_orders):
@@ -133,8 +177,43 @@ def calculate_bill(order):
     """Return the total for the order.
     :param order: A list of ordered items.
     :return: The total cost of the order."""
-    # 💡 TODO: Placeholder for actual implementation
-    return 0.00
+    return calculate_order_total(order)[2]
+
+
+def calculate_order_total(order):
+    """Return the subtotal, sales tax, total, and unpriced items."""
+    menu_dir = os.path.dirname(os.path.abspath(__file__))
+    prices = {}
+
+    for menu_file in ("menu.txt", "dessert_menu.txt"):
+        menu_items = menu.Menu(os.path.join(menu_dir, menu_file)).get_menu()
+        for items in menu_items.values():
+            for item in items:
+                try:
+                    name, price_text = item.rsplit(" ($", 1)
+                    if not price_text.endswith(")"):
+                        raise ValueError
+                    price = Decimal(price_text[:-1])
+                except (ValueError, InvalidOperation):
+                    name = item
+                    price = None
+                prices[item.strip().casefold()] = price
+                prices[name.strip().casefold()] = price
+
+    subtotal = Decimal("0.00")
+    unpriced = []
+    for item in order:
+        item_key = item.strip().casefold()
+        price = prices.get(item_key)
+        if price is None:
+            unpriced.append(item)
+        else:
+            subtotal += price
+
+    tax = (subtotal * SALES_TAX_RATE).quantize(
+        Decimal("0.01"), rounding=ROUND_HALF_UP
+    )
+    return subtotal, tax, subtotal + tax, unpriced
 
 
 def print_bill(order, total):
@@ -161,7 +240,7 @@ def print_bill(order, total):
     pass
 
 
-def open_order_file(order, total):
+def open_order_file(order, total, customer_info):
     """Open the order file for writing.
     :param order: A list of ordered items.
     :param total: The total cost of the order."""
