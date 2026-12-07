@@ -38,6 +38,11 @@ def main():
  """
 
     total = pie_in_the_sky.calculate_bill(order=order)
+    subtotal, tax, total, _ = calculate_order_total(order["items"])
+    print(f"Subtotal: ${subtotal:.2f}")
+    print(f"Woodstock sales tax (8.75%): ${tax:.2f}")
+    print(f"Total: ${total:.2f}")
+    
     pie_in_the_sky.print_bill(order=order, total=total)
 
 
