@@ -33,6 +33,17 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import menu
 
 SALES_TAX_RATE = Decimal("0.0875")
+CATEGORY_CODE_BASES = {
+    "appetizers": 100,
+    "pies": 200,
+    "other entrees": 300,
+    "soups": 400,
+    "sandwiches": 500,
+    "pastas": 600,
+    "drinks": 700,
+    "dessert pies": 800,
+    "other desserts": 900,
+}
 
 # I am going to save splitting things up for the next sprint, as I need more guidance on doing so in a sane fashion that doesn't create chaos and confusion.
 
@@ -64,34 +75,36 @@ def get_available_items(category):
     return []
 
 
-def get_items_for_category(category, available_items):
+def get_items_for_category(category, available_items, code_base):
     """Allow the user to select items from the available items for a category.
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
+    :param code_base: The first three-digit code reserved for this category.
     :return: The selected menu items."""
     if not available_items:
         print(f"No items are available in {category}.")
         return []
+    if len(available_items) > 100:
+        raise ValueError(f"{category} has more items than its code range supports.")
 
     print(f"\nSelect items from {category}:")
-    for index, item in enumerate(available_items, start=1):
-        print(f"{index}. {item}")
+    item_codes = {
+        str(code_base + index): item for index, item in enumerate(available_items)
+    }
+    for code, item in item_codes.items():
+        print(f"{code}: {item}")
 
     selected_items = []
     while True:
         selection = input(
-            f"Enter an item number or name; press Enter when finished with "
+            f"Enter a three-digit code or item name; press Enter when finished with "
             f"{category}: "
         ).strip()
         if not selection:
             return selected_items
 
-        if selection.isdecimal():
-            item_number = int(selection)
-            if 1 <= item_number <= len(available_items):
-                selected_items.append(available_items[item_number - 1])
-                continue
-            print(f"Enter a number from 1 to {len(available_items)}.")
+        if selection in item_codes:
+            selected_items.append(item_codes[selection])
             continue
 
         selection_key = selection.casefold()
@@ -101,7 +114,7 @@ def get_items_for_category(category, available_items):
                 selected_items.append(item)
                 break
         else:
-            print("That item is not available in this category.")
+            print("That code or item is not available in this category.")
 
 
 def get_customer_info():
@@ -227,14 +240,27 @@ def show_popular_orders(popular_orders):
 
 def get_order(menus):
     """Collect an order by prompting for items in each loaded menu category.
-    :param menus: Menu dictionaries containing categories and their items.
+    :param menus: Menu labels paired with dictionaries of categories and items.
     :return: A list of selected menu items."""
     order = []
-    for menu_items in menus:
+    for menu_label, menu_items in menus:
         for category, available_items in menu_items.items():
+            code_category = category.casefold()
+            display_category = category
+            if menu_label.casefold() == "dessert" and code_category == "pies":
+                code_category = "dessert pies"
+                display_category = "Dessert Pies"
+            try:
+                code_base = CATEGORY_CODE_BASES[code_category]
+            except KeyError as error:
+                raise ValueError(
+                    f"No item-code range is configured for {display_category}."
+                ) from error
             order.extend(
                 get_items_for_category(
-                    category=category, available_items=available_items
+                    category=display_category,
+                    available_items=available_items,
+                    code_base=code_base,
                 )
             )
     return order

@@ -24,12 +24,15 @@ def main():
     popular_orders = pie_in_the_sky.get_popular_orders()
     pie_in_the_sky.show_popular_orders(popular_orders=popular_orders)
 
-    past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)
+    past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)[-5:]
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
     order = pie_in_the_sky.select_past_order(past_orders=past_orders)
     if order is None:
         order = pie_in_the_sky.get_order(
-            menus=(food_menu.get_menu(), dessert_menu.get_menu())
+            menus=(
+                ("food", food_menu.get_menu()),
+                ("dessert", dessert_menu.get_menu()),
+            )
         )
 
     subtotal, tax, total, unpriced = pie_in_the_sky.calculate_order_total(order)
