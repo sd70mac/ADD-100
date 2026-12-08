@@ -45,7 +45,7 @@ CATEGORY_CODE_BASES = {
     "dessert pies": 800,
     "other desserts": 900,
 }
-
+"""These code base numbers are used to generate three-digit codes for menu items. Each category has a base code, and items within that category are assigned codes sequentially starting from that base."""
 
 def _category_code_details(menu_label, category):
     """Return the display label and code base for a menu category."""
