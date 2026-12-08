@@ -23,6 +23,7 @@ CATEGORIES = (
     "Desserts",
 )  # I don't know if I actually need this.  I'm keeping it for now. Let me know what you think!
 
+#import statements
 import os
 import sys
 import datetime
