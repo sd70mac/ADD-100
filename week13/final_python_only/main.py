@@ -1,7 +1,6 @@
 # Main Program goes here.
 
 import os
-import sys
 import pie_in_the_sky
 import menu
 
@@ -34,7 +33,9 @@ def run_customer_order():
 
     past_orders = pie_in_the_sky.get_past_orders(customer_info=customer_info)[-5:]
     pie_in_the_sky.show_past_orders(past_orders=past_orders)
-    order, action = pie_in_the_sky.select_past_order(past_orders=past_orders)
+    order, action = pie_in_the_sky.select_saved_order(
+        past_orders=past_orders, popular_orders=popular_orders
+    )
     if action == "quit":
         print("Goodbye.")
         return True
@@ -43,12 +44,16 @@ def run_customer_order():
         return False
     if action == "new":
         order, action = pie_in_the_sky.get_order(menus=available_menus)
-        if action == "quit":
-            print("Goodbye.")
-            return True
-        if action == "cancel":
-            print("Order cancelled.")
-            return False
+    elif action == "selected":
+        order, action = pie_in_the_sky.amend_saved_order(
+            order=order, menus=available_menus
+        )
+    if action == "quit":
+        print("Goodbye.")
+        return True
+    if action == "cancel":
+        print("Order cancelled.")
+        return False
     if not order:
         print("No items selected. Order cancelled.")
         return False
@@ -62,6 +67,14 @@ def run_customer_order():
     if unpriced:
         print(f"Could not price these items: {', '.join(unpriced)}")
     print(f"Total: ${total:.2f}")
+
+    confirmation = pie_in_the_sky.confirm_order()
+    if confirmation == "quit":
+        print("Goodbye.")
+        return True
+    if confirmation == "cancel":
+        print("Order cancelled.")
+        return False
 
     pie_in_the_sky.print_bill(
         order=order, total=total, customer_info=customer_info

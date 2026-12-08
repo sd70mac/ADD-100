@@ -96,12 +96,14 @@ def get_available_items(category):
     return []
 
 
-def get_items_for_category(category, available_items, code_base):
+def get_items_for_category(
+    category, available_items, code_base, selected_items=None
+):
     """Allow the user to select items from the available items for a category.
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
-    :return: The selected items and whether the user requested to quit."""
+    :return: The selected items and an action (continue, back, cancel, or quit)."""
     if not available_items:
         print(f"No items are available in {category}.")
         return [], "continue"
@@ -111,13 +113,17 @@ def get_items_for_category(category, available_items, code_base):
     for code, item in item_codes.items():
         print(f"{code}: {item}")
 
-    selected_items = []
+    selected_items = list(selected_items or [])
+    if selected_items:
+        print(f"Current selections: {', '.join(selected_items)}")
     while True:
         selection = input(
             f"Enter a three-digit code or item name (comma-separated); press Enter "
-            f"when finished with {category}, 'cancel' to cancel this order, or "
-            f"'quit' or 'exit' to cancel and quit the program: "
+            f"when finished with {category}, type 'back' to go back, "
+            f"'cancel' to cancel this order, or 'quit'/'exit' to quit: "
         ).strip()
+        if selection.casefold() == "back":
+            return selected_items, "back"
         if selection.casefold() == "cancel":
             return None, "cancel"
         if selection.casefold() in {"quit", "exit"}:
@@ -272,17 +278,16 @@ def show_past_orders(past_orders):
         print(f"{index}. {', '.join(order)}")
 
 
-def select_past_order(past_orders):
-    """Allow the user to select a past order.
-    :param past_orders: A list of past orders to choose from.
-    :return: The selected order and an action (selected, new, cancel, or quit)."""
-    if not past_orders:
+def select_saved_order(past_orders, popular_orders):
+    """Select a past or popular order, or start a new one."""
+    if not past_orders and not popular_orders:
         return None, "new"
 
     while True:
         selection = input(
-            "Enter a past-order number, press Enter for a new order, "
-            "type 'cancel' to cancel, or 'quit' or 'exit' to exit: "
+            "Choose a past-order number or popular-order letter (A-E), "
+            "press Enter for a new order, 'cancel' to cancel, or "
+            "'quit'/'exit' to exit: "
         ).strip()
         if selection.casefold() == "cancel":
             return None, "cancel"
@@ -290,13 +295,21 @@ def select_past_order(past_orders):
             return None, "quit"
         if not selection:
             return None, "new"
+        popular_code = selection.upper()
+        if popular_code in "ABCDE":
+            popular_index = ord(popular_code) - ord("A")
+            if popular_index < len(popular_orders):
+                return list(popular_orders[popular_index][0]), "selected"
         try:
             order_number = int(selection)
         except ValueError:
             order_number = 0
         if 1 <= order_number <= len(past_orders):
             return list(past_orders[order_number - 1]), "selected"
-        print(f"Enter a number from 1 to {len(past_orders)}, or press Enter.")
+        print(
+            "That order selection is not available. "
+            "Choose a listed number or letter."
+        )
 
 
 def get_popular_orders():
@@ -348,24 +361,61 @@ def _get_item_code_lookup(menus):
 
 def show_popular_orders(popular_orders, menus):
     """Display the most frequently ordered combinations."""
-    print("Here are the five most popular orders:")
+    print("Here are the five most popular orders (type A-E to select one):")
     if not popular_orders:
         print("No popular orders found.")
         return
     item_codes = _get_item_code_lookup(menus)
-    for order, count in popular_orders:
+    for popular_code, (order, count) in zip("ABCDE", popular_orders):
         coded_items = []
         for item in order:
-            code = item_codes.get(item.strip().casefold())
-            if code is None:
-                code = item_codes.get(
+            item_code = item_codes.get(item.strip().casefold())
+            if item_code is None:
+                item_code = item_codes.get(
                     item.split(" ($", 1)[0].strip().casefold()
                 )
-            if code is None:
+            if item_code is None:
                 coded_items.append(f"No menu code: {item}")
             else:
-                coded_items.append(f"{code}: {item}")
-        print(f"- {', '.join(coded_items)} ({count} orders)")
+                coded_items.append(f"{item_code}: {item}")
+        print(f"{popular_code}: {', '.join(coded_items)} ({count} orders)")
+
+
+def amend_saved_order(order, menus):
+    """Offer to add menu items to a selected past or popular order."""
+    while True:
+        selection = input(
+            "Type 'add' to add items, press Enter to continue to totals, "
+            "'cancel' to cancel, or 'quit'/'exit' to exit: "
+        ).strip().casefold()
+        if selection in {"", "continue"}:
+            return list(order), "complete"
+        if selection == "cancel":
+            return None, "cancel"
+        if selection in {"quit", "exit"}:
+            return None, "quit"
+        if selection == "add":
+            additional_items, action = get_order(menus)
+            if action != "complete":
+                return None, action
+            return list(order) + additional_items, "complete"
+        print("Enter 'add', press Enter to continue, or choose cancel/quit.")
+
+
+def confirm_order():
+    """Ask the customer whether to place, cancel, or quit after seeing totals."""
+    while True:
+        selection = input(
+            "Type 'continue' to place this order, 'cancel' to discard it, "
+            "or 'quit'/'exit' to quit: "
+        ).strip().casefold()
+        if selection == "continue":
+            return "continue"
+        if selection == "cancel":
+            return "cancel"
+        if selection in {"quit", "exit"}:
+            return "quit"
+        print("Please enter 'continue', 'cancel', or 'quit'.")
 
 
 def get_order(menus):
@@ -373,10 +423,14 @@ def get_order(menus):
     :param menus: Menu labels paired with dictionaries of categories and items.
     :return: The order and an action (complete, cancel, or quit)."""
     item_codes = {}
+    categories = []
     for menu_label, menu_items in menus:
         for category, available_items in menu_items.items():
             display_category, code_base = _category_code_details(
                 menu_label, category
+            )
+            categories.append(
+                (display_category, available_items, code_base)
             )
             category_codes = _get_item_codes(
                 available_items, code_base, display_category
@@ -386,39 +440,55 @@ def get_order(menus):
                     raise ValueError(f"Duplicate menu item code: {code}")
                 item_codes[code] = item
 
-    print(
-        "Enter three-digit item codes separated by commas for a quick order; "
-        "press Enter to browse by category, type 'cancel' to cancel this order, "
-        "or type 'quit' or 'exit' to cancel and exit the program."
-    )
+    selected_by_category = [[] for _ in categories]
     while True:
-        selection = input("Item codes: ").strip()
-        if selection.casefold() == "cancel":
-            return None, "cancel"
-        if selection.casefold() in {"quit", "exit"}:
-            return None, "quit"
-        if not selection:
-            break
-        codes = [code.strip() for code in selection.split(",")]
-        if all(code in item_codes for code in codes):
-            return [item_codes[code] for code in codes], "complete"
-        print("One or more codes are invalid. Enter valid three-digit codes.")
+        print(
+            "Enter three-digit item codes separated by commas for a quick order; "
+            "press Enter to browse categories, 'cancel' to cancel this order, "
+            "or 'quit'/'exit' to quit."
+        )
+        while True:
+            selection = input("Item codes: ").strip()
+            if selection.casefold() == "cancel":
+                return None, "cancel"
+            if selection.casefold() in {"quit", "exit"}:
+                return None, "quit"
+            if not selection:
+                break
+            codes = [code.strip() for code in selection.split(",")]
+            if all(code in item_codes for code in codes):
+                return [item_codes[code] for code in codes], "complete"
+            print("One or more codes are invalid. Enter valid three-digit codes.")
 
-    order = []
-    for menu_label, menu_items in menus:
-        for category, available_items in menu_items.items():
-            display_category, code_base = _category_code_details(
-                menu_label, category
-            )
+        category_index = 0
+        while category_index < len(categories):
+            display_category, available_items, code_base = categories[
+                category_index
+            ]
             selected_items, quit_requested = get_items_for_category(
                 category=display_category,
                 available_items=available_items,
                 code_base=code_base,
+                selected_items=selected_by_category[category_index],
             )
-            if quit_requested != "continue":
+            if quit_requested == "continue":
+                selected_by_category[category_index] = selected_items
+                category_index += 1
+            elif quit_requested == "back":
+                selected_by_category[category_index] = selected_items
+                if category_index == 0:
+                    print("Returning to quick item-code entry.")
+                    break
+                category_index -= 1
+            else:
                 return None, quit_requested
-            order.extend(selected_items)
-    return order, "complete"
+        else:
+            order = [
+                item
+                for category_items in selected_by_category
+                for item in category_items
+            ]
+            return order, "complete"
 
 
 def calculate_bill(order):
