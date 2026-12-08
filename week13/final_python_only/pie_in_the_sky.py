@@ -482,7 +482,6 @@ def print_bill(order, total, customer_info):
     try:
         with open(RECEIPT_LOG_FILE, "a", encoding="utf-8") as orders:
             orders.write(receipt_record)
-            # I will change this later, this is just a demo.
             pass
     except FileNotFoundError:
         print(f"Error: The file {RECEIPT_LOG_FILE} was not found.")
