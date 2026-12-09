@@ -52,6 +52,7 @@ These code base numbers are used to generate three-digit codes for menu items. E
 def _category_code_details(menu_label, category):
     """
     Return the display label and code base for a menu category.
+    
     :param menu_label: The label of the menu (e.g., "food" or "dessert").
     :param category: The category of items (e.g., "Appetizers", "Entrees").
     :return: A tuple containing the display label and code base for the category.
@@ -72,6 +73,7 @@ def _category_code_details(menu_label, category):
 def _get_item_codes(available_items, code_base, category):
     """
     Return a dictionary mapping three-digit codes to available items for a category.
+    
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
     :param category: The category of items.
@@ -88,6 +90,7 @@ def clear_screen():
     """
     Helper function to clear the console screen.
     This function uses the appropriate command based on the operating system to clear the console screen.
+    
     :return: None
     """
     _ = os.system("cls" if os.name == "nt" else "clear")
@@ -97,6 +100,7 @@ def get_available_items(category):
     """
     Read the menu file and return a list of available items for the given category.
     :param category: The category of items to retrieve.
+    
     :return: A list of available items for the given category.
     """
     # Refactoring as a shell function that will call the Menu class.
@@ -121,6 +125,7 @@ def get_items_for_category(
 ):
     """
     Allow the user to select items from the available items for a category.
+
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
@@ -202,6 +207,7 @@ def get_customer_info():
     """
     A function to get customer information.
     No arguments are passed to this function, and it returns a dictionary with customer information details.
+    :return: A dictionary containing customer information.
     """
     try:
         name = input("Customer Name (type 'quit' or 'exit' to exit): ").strip()
@@ -223,6 +229,7 @@ def get_customer_info():
 def get_past_orders(customer_info):
     """
     Retrieve the available past orders.
+
     :param customer_info: Customer information containing their name.
     :return: A list of past orders recorded for that customer.
     """
@@ -261,6 +268,7 @@ def _normalize_customer_name(name):
 def _parse_logged_customer(line, file_path, line_number):
     """
     Parse the customer name from a logged order line.
+
     :param line: The line from the log file to parse.
     :param file_path: The path to the log file.
     :param line_number: The line number in the log file.
@@ -287,6 +295,7 @@ def _parse_logged_customer(line, file_path, line_number):
 def _parse_logged_order(line, file_path, line_number):
     """
     Parse the order items from a logged order line.
+
     :param line: The line from the log file to parse.
     :param file_path: The path to the log file.
     :param line_number: The line number in the log file.
@@ -317,6 +326,7 @@ def _parse_logged_order(line, file_path, line_number):
 def show_past_orders(past_orders):
     """
     Display the available past orders.
+
     :param past_orders: A list of past orders to display.
     :return: None
     """
@@ -331,6 +341,7 @@ def show_past_orders(past_orders):
 def select_saved_order(past_orders, popular_orders):
     """
     Select a past or popular order, or start a new one.
+
     :param past_orders: A list of past orders to choose from.
     :param popular_orders: A list of popular orders to choose from.
     :return: A tuple containing the selected order and the action taken.
