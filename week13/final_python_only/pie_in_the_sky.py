@@ -48,7 +48,10 @@ CATEGORY_CODE_BASES = {
 """These code base numbers are used to generate three-digit codes for menu items. Each category has a base code, and items within that category are assigned codes sequentially starting from that base."""
 
 def _category_code_details(menu_label, category):
-    """Return the display label and code base for a menu category."""
+    """Return the display label and code base for a menu category.
+    :param menu_label: The label of the menu (e.g., "food" or "dessert").
+    :param category: The category of items (e.g., "Appetizers", "Entrees").
+    :return: A tuple containing the display label and code base for the category."""
     code_category = category.casefold()
     display_category = category
     if menu_label.casefold() == "dessert" and code_category == "pies":
@@ -63,7 +66,11 @@ def _category_code_details(menu_label, category):
 
 
 def _get_item_codes(available_items, code_base, category):
-    """Return a dictionary mapping three-digit codes to available items for a category."""
+    """Return a dictionary mapping three-digit codes to available items for a category.
+    :param available_items: A list of available items for the given category.
+    :param code_base: The first three-digit code reserved for this category.
+    :param category: The category of items.
+    :return: A dictionary mapping three-digit codes to available items."""
     if len(available_items) > 100:
         raise ValueError(f"{category} has more items than its code range supports.")
     return {
@@ -72,7 +79,9 @@ def _get_item_codes(available_items, code_base, category):
 
 
 def clear_screen():
-    """Helper function to clear the console screen."""
+    """Helper function to clear the console screen.
+    This function uses the appropriate command based on the operating system to clear the console screen.
+    :return: None"""
     _ = os.system("cls" if os.name == "nt" else "clear")
 
 
@@ -158,7 +167,9 @@ def get_items_for_category(
 
 
 def show_menus_with_codes(menus):
-    """Display every loaded menu item with its selectable three-digit code."""
+    """Display every loaded menu item with its selectable three-digit code.
+    :param menus: A list of menu labels paired with dictionaries of categories and items.
+    :return: None"""
     for menu_label, menu_items in menus:
         print(f"\n{menu_label.title()} Menu:")
         for category, available_items in menu_items.items():
@@ -280,7 +291,11 @@ def show_past_orders(past_orders):
 
 
 def select_saved_order(past_orders, popular_orders):
-    """Select a past or popular order, or start a new one."""
+    """Select a past or popular order, or start a new one.
+    :param past_orders: A list of past orders to choose from.
+    :param popular_orders: A list of popular orders to choose from.
+    :return: A tuple containing the selected order and the action taken.
+    """
     if not past_orders and not popular_orders:
         return None, "new"
 
@@ -314,7 +329,9 @@ def select_saved_order(past_orders, popular_orders):
 
 
 def get_popular_orders():
-    """Return up to five order combinations, ranked by frequency."""
+    """Return up to five order combinations, ranked by frequency.
+    :param: None
+    :return: A list of tuples containing the order and its frequency."""
     counts = {}
     examples = {}
     try:
@@ -334,6 +351,9 @@ def get_popular_orders():
 
 
 def _get_item_code_lookup(menus):
+    """Return a dictionary mapping item names to their three-digit codes.
+    :param menus: A list of menu labels paired with dictionaries of categories and items.
+    :return: A dictionary mapping item names to their three-digit codes."""
     item_codes = {}
     ambiguous_items = set()
     for menu_label, menu_items in menus:
@@ -361,7 +381,10 @@ def _get_item_code_lookup(menus):
 
 
 def show_popular_orders(popular_orders, menus):
-    """Display the most frequently ordered combinations."""
+    """Display the most frequently ordered combinations.
+    :param popular_orders: A list of tuples containing the order and its frequency.
+    :param menus: A list of menu labels paired with dictionaries of categories and items.
+    :return: None"""
     print("Here are the five most popular orders (type A-E to select one):")
     if not popular_orders:
         print("No popular orders found.")
@@ -383,7 +406,10 @@ def show_popular_orders(popular_orders, menus):
 
 
 def amend_saved_order(order, menus):
-    """Offer to add menu items to a selected past or popular order."""
+    """Offer to add menu items to a selected past or popular order.
+    :param order: The selected past or popular order.
+    :param menus: A list of menu labels paired with dictionaries of categories and items.
+    :return: A tuple containing the amended order and the action taken."""
     while True:
         selection = input(
             "Type 'add' to add items, press Enter to continue to totals, "
@@ -404,7 +430,8 @@ def amend_saved_order(order, menus):
 
 
 def confirm_order():
-    """Ask the customer whether to place, cancel, or quit after seeing totals."""
+    """Ask the customer whether to place, cancel, or quit after seeing totals.
+    :return: The action taken (continue, cancel, or quit)."""
     while True:
         selection = input(
             "Type 'continue' to place this order, 'cancel' to discard it, "
@@ -500,7 +527,9 @@ def calculate_bill(order):
 
 
 def calculate_order_total(order):
-    """Return the subtotal, sales tax, total, and unpriced items."""
+    """Return the subtotal, sales tax, total, and unpriced items.
+    :param order: A list of ordered items.
+    :return: A tuple containing the subtotal, sales tax, total, and a list of any unpriced items."""
     menu_dir = os.path.dirname(os.path.abspath(__file__))
     prices = {}
 
@@ -539,7 +568,8 @@ def print_bill(order, total, customer_info):
     """Print the order and its total.
     :param order: A list of ordered items.
     :param total: The total cost of the order.
-    :param customer_info: Customer information containing their name."""
+    :param customer_info: Customer information containing their name.
+    :return: None"""
     customer_name = customer_info.get("name")
     _normalize_customer_name(customer_name)
     timestamp = (
