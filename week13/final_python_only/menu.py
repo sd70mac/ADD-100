@@ -20,7 +20,7 @@ class Menu:
     def __init__(self, menu_file):
         """
         Initialize the Menu class with the menu file.
-        
+
         :param menu_file: The path to the menu file.
         :return: None
         """
@@ -43,7 +43,8 @@ class Menu:
         Set the menu dictionary.
 
         :param menu: The menu dictionary to set.
-        :return: None"""
+        :return: None
+        """
         self.__menu = menu
 
     def get_menu_file(self):
@@ -51,7 +52,8 @@ class Menu:
         Get the menu file path.
 
         :param self: The menu file path to get.
-        :return: The menu file path."""
+        :return: The menu file path.
+        """
         return self.__menu_file
 
     def set_menu_file(self, menu_file):
@@ -59,7 +61,8 @@ class Menu:
         Set the menu file path.
 
         :param menu_file: The menu file path to set.
-        :return: None"""
+        :return: None
+        """
         self.__menu_file = menu_file
         self.__menu = {}
         self.read_menu()
@@ -81,7 +84,8 @@ class Menu:
         Read each category and its details from the menu configuration file.
 
         :param self: The menu file path to read from.
-        :return: None"""
+        :return: None
+        """
 
         try:
             with open(self.__menu_file, "r") as file:
