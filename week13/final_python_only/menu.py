@@ -20,6 +20,7 @@ class Menu:
     def __init__(self, menu_file):
         """
         Initialize the Menu class with the menu file.
+        
         :param menu_file: The path to the menu file.
         :return: None
         """
@@ -78,7 +79,7 @@ class Menu:
     def read_menu(self):
         """
         Read each category and its details from the menu configuration file.
-        
+
         :param self: The menu file path to read from.
         :return: None"""
 
