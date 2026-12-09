@@ -14,7 +14,7 @@ ASSIGNMENT 14A: Object practice
 
 # Defining a menu category.
 class Menu:
-    """A class to represent the menu."""
+    """ A class to represent the menu. """
 
     # Code to read in a whole category of items from the menu file, which will normally be a whole line from the file.
     def __init__(self, menu_file):
@@ -28,26 +28,35 @@ class Menu:
         self.read_menu()
 
     def get_menu(self):
-        """Get the menu dictionary.
+        """
+        Get the menu dictionary.
+
         :param self: The menu dictionary to set.
-        :return: The menu dictionary."""
+        :return: The menu dictionary.
+        """
         return self.__menu
 
     # Not fully safe, because the dictionary is not checked for validity.
     def set_menu(self, menu):
-        """Set the menu dictionary.
+        """
+        Set the menu dictionary.
+
         :param menu: The menu dictionary to set.
         :return: None"""
         self.__menu = menu
 
     def get_menu_file(self):
-        """Get the menu file path.
+        """
+        Get the menu file path.
+
         :param self: The menu file path to get.
         :return: The menu file path."""
         return self.__menu_file
 
     def set_menu_file(self, menu_file):
-        """Set the menu file path.
+        """
+        Set the menu file path.
+
         :param menu_file: The menu file path to set.
         :return: None"""
         self.__menu_file = menu_file
@@ -57,6 +66,7 @@ class Menu:
     def menu_summary(self):
         """
         Display each menu category and its comma-separated items.
+
         :param self: The menu dictionary to summarize.
         :return: None
         """
@@ -66,7 +76,9 @@ class Menu:
                 print(f"\t{item}")
 
     def read_menu(self):
-        """Read each category and its details from the menu configuration file.
+        """
+        Read each category and its details from the menu configuration file.
+        
         :param self: The menu file path to read from.
         :return: None"""
 
