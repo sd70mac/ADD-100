@@ -88,6 +88,7 @@ def _get_item_codes(available_items, code_base, category):
 def clear_screen():
     """
     Helper function to clear the console screen.
+
     This function uses the appropriate command based on the operating system to clear the console screen.
     
     :return: None
@@ -128,6 +129,7 @@ def get_items_for_category(
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
+    :param selected_items: A list of items that have already been selected for this category (optional).
     :return: The selected items and an action (continue, back, cancel, or quit).
     """
     if not available_items:
@@ -185,6 +187,7 @@ def get_items_for_category(
 def show_menus_with_codes(menus):
     """
     Display every loaded menu item with its selectable three-digit code.
+
     :param menus: A list of menu labels paired with dictionaries of categories and items.
     :return: None
     """
@@ -205,6 +208,7 @@ def show_menus_with_codes(menus):
 def get_customer_info():
     """
     A function to get customer information.
+
     No arguments are passed to this function, and it returns a dictionary with customer information details.
     :return: A dictionary containing customer information.
     """
@@ -256,6 +260,7 @@ def get_past_orders(customer_info):
 def _normalize_customer_name(name):
     """
     Normalize the customer name for comparison.
+
     :param name: The customer name to normalize.
     :return: The normalized customer name.
     """
@@ -380,6 +385,7 @@ def select_saved_order(past_orders, popular_orders):
 def get_popular_orders():
     """
     Return up to five order combinations, ranked by frequency.
+
     :param: None
     :return: A list of tuples containing the order and its frequency.
     """
@@ -402,7 +408,9 @@ def get_popular_orders():
 
 
 def _get_item_code_lookup(menus):
-    """Return a dictionary mapping item names to their three-digit codes.
+    """
+    Return a dictionary mapping item names to their three-digit codes.
+
     :param menus: A list of menu labels paired with dictionaries of categories and items.
     :return: A dictionary mapping item names to their three-digit codes."""
     item_codes = {}
@@ -432,7 +440,9 @@ def _get_item_code_lookup(menus):
 
 
 def show_popular_orders(popular_orders, menus):
-    """Display the most frequently ordered combinations.
+    """
+    Display the most frequently ordered combinations.
+
     :param popular_orders: A list of tuples containing the order and its frequency.
     :param menus: A list of menu labels paired with dictionaries of categories and items.
     :return: None"""
@@ -457,7 +467,9 @@ def show_popular_orders(popular_orders, menus):
 
 
 def amend_saved_order(order, menus):
-    """Offer to add menu items to a selected past or popular order.
+    """
+    Offer to add menu items to a selected past or popular order.
+    
     :param order: The selected past or popular order.
     :param menus: A list of menu labels paired with dictionaries of categories and items.
     :return: A tuple containing the amended order and the action taken."""
@@ -481,7 +493,9 @@ def amend_saved_order(order, menus):
 
 
 def confirm_order():
-    """Ask the customer whether to place, cancel, or quit after seeing totals.
+    """
+    Ask the customer whether to place, cancel, or quit after seeing totals.
+
     :return: The action taken (continue, cancel, or quit)."""
     while True:
         selection = input(
@@ -498,7 +512,9 @@ def confirm_order():
 
 
 def get_order(menus):
-    """Collect an order by prompting for items in each loaded menu category.
+    """
+    Collect an order by prompting for items in each loaded menu category.
+
     :param menus: Menu labels paired with dictionaries of categories and items.
     :return: The order and an action (complete, cancel, or quit)."""
     item_codes = {}
@@ -571,7 +587,9 @@ def get_order(menus):
 
 
 def calculate_bill(order):
-    """Return the total for the order.
+    """
+    Return the total for the order.
+
     :param order: A list of ordered items.
     :return: The total cost of the order."""
     return calculate_order_total(order)[2]
@@ -580,6 +598,7 @@ def calculate_bill(order):
 def calculate_order_total(order):
     """
     Return the subtotal, sales tax, total, and unpriced items.
+
     :param order: A list of ordered items.
     :return: A tuple containing the subtotal, sales tax, total, and a list of any unpriced items.
     """
@@ -620,6 +639,7 @@ def calculate_order_total(order):
 def print_bill(order, total, customer_info):
     """
     Print the order and its total.
+
     :param order: A list of ordered items.
     :param total: The total cost of the order.
     :param customer_info: Customer information containing their name.
@@ -653,6 +673,7 @@ def print_bill(order, total, customer_info):
 def open_order_file(order, total, customer_info):
     """
     Open the order file for writing.
+    
     :param order: A list of ordered items.
     :param total: The total cost of the order.
     :param customer_info: Customer information.
