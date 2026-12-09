@@ -11,7 +11,7 @@ RECEIPT_LOG_FILE = (
     "receipts.log"  # Path to the receipts log file, also I may rename this later.
 )
 
-# Docstrings can get pulled into documentation, unlike regular comments.
+# Docstrings can get pulled into documentation, unlike regular comments.  Sphinx can be used to generate documentation from docstrings.  
 """
 The menu file to contain the following sections: "Appetizers", "Entrees", "Drinks", "Desserts"
 The menu file should be structured in a way that each section is clearly defined, as well as easy to read, and each item within the sections is listed with its corresponding price.
@@ -45,13 +45,17 @@ CATEGORY_CODE_BASES = {
     "dessert pies": 800,
     "other desserts": 900,
 }
-"""These code base numbers are used to generate three-digit codes for menu items. Each category has a base code, and items within that category are assigned codes sequentially starting from that base."""
+"""
+These code base numbers are used to generate three-digit codes for menu items. Each category has a base code, and items within that category are assigned codes sequentially starting from that base.
+"""
 
 def _category_code_details(menu_label, category):
-    """Return the display label and code base for a menu category.
+    """
+    Return the display label and code base for a menu category.
     :param menu_label: The label of the menu (e.g., "food" or "dessert").
     :param category: The category of items (e.g., "Appetizers", "Entrees").
-    :return: A tuple containing the display label and code base for the category."""
+    :return: A tuple containing the display label and code base for the category.
+    """
     code_category = category.casefold()
     display_category = category
     if menu_label.casefold() == "dessert" and code_category == "pies":
@@ -66,11 +70,13 @@ def _category_code_details(menu_label, category):
 
 
 def _get_item_codes(available_items, code_base, category):
-    """Return a dictionary mapping three-digit codes to available items for a category.
+    """
+    Return a dictionary mapping three-digit codes to available items for a category.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
     :param category: The category of items.
-    :return: A dictionary mapping three-digit codes to available items."""
+    :return: A dictionary mapping three-digit codes to available items.
+    """
     if len(available_items) > 100:
         raise ValueError(f"{category} has more items than its code range supports.")
     return {
@@ -79,16 +85,20 @@ def _get_item_codes(available_items, code_base, category):
 
 
 def clear_screen():
-    """Helper function to clear the console screen.
+    """
+    Helper function to clear the console screen.
     This function uses the appropriate command based on the operating system to clear the console screen.
-    :return: None"""
+    :return: None
+    """
     _ = os.system("cls" if os.name == "nt" else "clear")
 
 
 def get_available_items(category):
-    """Read the menu file and return a list of available items for the given category.
+    """
+    Read the menu file and return a list of available items for the given category.
     :param category: The category of items to retrieve.
-    :return: A list of available items for the given category."""
+    :return: A list of available items for the given category.
+    """
     # Refactoring as a shell function that will call the Menu class.
     try:
         with open(MENU_FILE, "r") as menu_file:
@@ -109,11 +119,13 @@ def get_available_items(category):
 def get_items_for_category(
     category, available_items, code_base, selected_items=None
 ):
-    """Allow the user to select items from the available items for a category.
+    """
+    Allow the user to select items from the available items for a category.
     :param category: The category of items to select from.
     :param available_items: A list of available items for the given category.
     :param code_base: The first three-digit code reserved for this category.
-    :return: The selected items and an action (continue, back, cancel, or quit)."""
+    :return: The selected items and an action (continue, back, cancel, or quit).
+    """
     if not available_items:
         print(f"No items are available in {category}.")
         return [], "continue"
@@ -167,9 +179,11 @@ def get_items_for_category(
 
 
 def show_menus_with_codes(menus):
-    """Display every loaded menu item with its selectable three-digit code.
+    """
+    Display every loaded menu item with its selectable three-digit code.
     :param menus: A list of menu labels paired with dictionaries of categories and items.
-    :return: None"""
+    :return: None
+    """
     for menu_label, menu_items in menus:
         print(f"\n{menu_label.title()} Menu:")
         for category, available_items in menu_items.items():
@@ -207,9 +221,11 @@ def get_customer_info():
 
 
 def get_past_orders(customer_info):
-    """Retrieve the available past orders.
+    """
+    Retrieve the available past orders.
     :param customer_info: Customer information containing their name.
-    :return: A list of past orders recorded for that customer."""
+    :return: A list of past orders recorded for that customer.
+    """
     customer_key = _normalize_customer_name(customer_info.get("name"))
     try:
         with open(RECEIPT_LOG_FILE, "r", encoding="utf-8") as receipts:
@@ -232,12 +248,24 @@ def get_past_orders(customer_info):
 
 
 def _normalize_customer_name(name):
+    """
+    Normalize the customer name for comparison.
+    :param name: The customer name to normalize.
+    :return: The normalized customer name.
+    """
     if not isinstance(name, str) or not name.strip():
         raise ValueError("Customer name must be a non-empty string.")
     return " ".join(name.split()).casefold()
 
 
 def _parse_logged_customer(line, file_path, line_number):
+    """
+    Parse the customer name from a logged order line.
+    :param line: The line from the log file to parse.
+    :param file_path: The path to the log file.
+    :param line_number: The line number in the log file.
+    :return: The parsed customer name or None if parsing fails.
+    """
     _, separator, customer_text = line.rstrip("\r\n").rpartition(
         "\tCustomer: "
     )
@@ -257,6 +285,13 @@ def _parse_logged_customer(line, file_path, line_number):
 
 
 def _parse_logged_order(line, file_path, line_number):
+    """
+    Parse the order items from a logged order line.
+    :param line: The line from the log file to parse.
+    :param file_path: The path to the log file.
+    :param line_number: The line number in the log file.
+    :return: The parsed order items or None if parsing fails.
+    """
     line = line.strip()
     if not line:
         return None
@@ -280,8 +315,11 @@ def _parse_logged_order(line, file_path, line_number):
 
 
 def show_past_orders(past_orders):
-    """Display the available past orders.
-    :param past_orders: A list of past orders to display."""
+    """
+    Display the available past orders.
+    :param past_orders: A list of past orders to display.
+    :return: None
+    """
     print("Here are your past orders:")
     if not past_orders:
         print("No past orders found.")
@@ -291,7 +329,8 @@ def show_past_orders(past_orders):
 
 
 def select_saved_order(past_orders, popular_orders):
-    """Select a past or popular order, or start a new one.
+    """
+    Select a past or popular order, or start a new one.
     :param past_orders: A list of past orders to choose from.
     :param popular_orders: A list of popular orders to choose from.
     :return: A tuple containing the selected order and the action taken.
@@ -329,9 +368,11 @@ def select_saved_order(past_orders, popular_orders):
 
 
 def get_popular_orders():
-    """Return up to five order combinations, ranked by frequency.
+    """
+    Return up to five order combinations, ranked by frequency.
     :param: None
-    :return: A list of tuples containing the order and its frequency."""
+    :return: A list of tuples containing the order and its frequency.
+    """
     counts = {}
     examples = {}
     try:
@@ -527,9 +568,11 @@ def calculate_bill(order):
 
 
 def calculate_order_total(order):
-    """Return the subtotal, sales tax, total, and unpriced items.
+    """
+    Return the subtotal, sales tax, total, and unpriced items.
     :param order: A list of ordered items.
-    :return: A tuple containing the subtotal, sales tax, total, and a list of any unpriced items."""
+    :return: A tuple containing the subtotal, sales tax, total, and a list of any unpriced items.
+    """
     menu_dir = os.path.dirname(os.path.abspath(__file__))
     prices = {}
 
@@ -565,11 +608,13 @@ def calculate_order_total(order):
 
 
 def print_bill(order, total, customer_info):
-    """Print the order and its total.
+    """
+    Print the order and its total.
     :param order: A list of ordered items.
     :param total: The total cost of the order.
     :param customer_info: Customer information containing their name.
-    :return: None"""
+    :return: None
+    """
     customer_name = customer_info.get("name")
     _normalize_customer_name(customer_name)
     timestamp = (
@@ -596,9 +641,13 @@ def print_bill(order, total, customer_info):
 
 
 def open_order_file(order, total, customer_info):
-    """Open the order file for writing.
+    """
+    Open the order file for writing.
     :param order: A list of ordered items.
-    :param total: The total cost of the order."""
+    :param total: The total cost of the order.
+    :param customer_info: Customer information.
+    :return: None
+    """
     timestamp = (
         datetime.datetime.now()
     )  # I had to move timestamp here because it was being called earlier than it was before.

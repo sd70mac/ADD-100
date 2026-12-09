@@ -18,9 +18,11 @@ class Menu:
 
     # Code to read in a whole category of items from the menu file, which will normally be a whole line from the file.
     def __init__(self, menu_file):
-        """Initialize the Menu class with the menu file.
+        """
+        Initialize the Menu class with the menu file.
         :param menu_file: The path to the menu file.
-        :return: None"""
+        :return: None
+        """
         self.__menu_file = menu_file
         self.__menu = {}
         self.read_menu()

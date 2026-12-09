@@ -86,7 +86,10 @@ def run_customer_order():
 
 
 def main():
-    """Run successive customer orders until the user quits or interrupts."""
+    """
+    Run successive customer orders until the user quits or interrupts.
+    :return: None
+    """
     while True:
         try:
             if run_customer_order():
