@@ -21,8 +21,7 @@ CATEGORIES = (
     "Entrees",
     "Drinks",
     "Desserts",
-)  # I don't know if I actually need this.  I'm keeping it for now. Let me know what you think!
-
+)  # These categories were useful during development, but I am not currently using them because I'm reading in from configuration files.  I will keep them for now, just in case.  
 #import statements
 import os
 import sys
